@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Confirmed — VIA ELISE</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .success-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .success-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 40%, rgba(201,168,76,0.09) 0%, transparent 55%),
+        radial-gradient(ellipse at 70% 60%, rgba(139,111,78,0.07) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .success-card {
+      max-width: 600px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: slideUp 0.6s cubic-bezier(0.4,0,0.2,1) both;
+    }
+
+    .success-hero {
+      background: linear-gradient(135deg, #2A1F14 0%, #5C4435 100%);
+      padding: 3rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .success-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(201,168,76,0.20) 0%, transparent 65%);
+    }
+
+    .success-icon {
+      font-size: 3.5rem;
+      display: block;
+      margin-bottom: 1rem;
+      position: relative;
+      animation: popIn 0.5s cubic-bezier(0.4,0,0.2,1) 0.4s both;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      80% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .success-hero h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 300;
+      color: #F5EDE0;
+      position: relative;
+      margin-bottom: 0.5rem;
+    }
+    .success-hero p {
+      color: rgba(245,237,224,0.65);
+      font-size: 0.85rem;
+      position: relative;
+    }
+
+    .booking-id-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.4);
+      color: var(--gold-light);
+      padding: 0.5rem 1.4rem;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-top: 1.2rem;
+      position: relative;
+    }
+
+    .success-body { padding: 2.5rem; }
+
+    .details-grid {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .details-row {
+      display: flex;
+      align-items: center;
+      padding: 0.9rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+    }
+    .details-row:last-child { border-bottom: none; }
+    .details-icon {
+      font-size: 1.1rem;
+      width: 28px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .details-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      min-width: 130px;
+    }
+    .details-value {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .status-badge-lg {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 1rem;
+      border-radius: 50px;
+      background: rgba(232,168,56,0.15);
+      color: #C8900A;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #E8A838;
+      animation: pulse 1.5s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .success-note {
+      background: rgba(201,168,76,0.06);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: var(--radius);
+      padding: 1rem 1.4rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+
+    .success-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .success-actions .btn { flex: 1; min-width: 160px; }
+  </style>
+</head>
+<body>
+
+  <section class="success-section">
+    <div class="success-card">
+      <!-- Top Hero -->
+      <div class="success-hero">
+        <span class="success-icon">✦</span>
+        <h2>Booking Received!</h2>
+        <p>Thank you for choosing VIA ELISE Event Center</p>
+        <div class="booking-id-badge" id="booking-id-display">BKG-000</div>
+      </div>
+
+      <!-- Body -->
+      <div class="success-body">
+        <div class="divider">
+          <span class="divider-text">Booking Summary</span>
+        </div>
+
+        <div class="details-grid" id="details-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="success-note">
+          📬 <strong>What happens next?</strong> Our team will review your booking request and get in touch with you shortly to confirm the details and finalize your reservation. Please keep your Booking ID for reference.
+        </div>
+
+        <div class="success-actions">
+          <a href="booking.html" class="btn btn-outline">Schedule Another Event</a>
+          <button class="btn btn-gold" onclick="exitPage()">Exit Page</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const raw = sessionStorage.getItem('ve_last_booking');
+      if (!raw) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      const b = JSON.parse(raw);
+      document.getElementById('booking-id-display').textContent = `🎫 ${b.id}`;
+
+      const rows = [
+        { icon: '👤', label: 'Full Name', value: b.name },
+        { icon: '📞', label: 'Contact Number', value: b.phone },
+        { icon: '📧', label: 'Email', value: b.email || '—' },
+        { icon: '🎊', label: 'Event Type', value: b.eventType },
+        { icon: '✏️', label: 'Event Title', value: b.eventTitle || '—' },
+        { icon: '👥', label: 'Number of Guests', value: b.guests },
+        { icon: '📅', label: 'Event Date', value: DateUtils.formatDisplay(b.eventDate) },
+        { icon: '⏱️', label: 'Duration', value: `${b.duration} day${b.duration > 1 ? 's' : ''}` },
+        {
+          icon: '🔖', label: 'Status', value: `
+          <span class="status-badge-lg">
+            <span class="status-dot"></span>Pending
+          </span>`
+        },
+      ];
+
+      document.getElementById('details-grid').innerHTML = rows.map(r => `
+        <div class="details-row">
+          <span class="details-icon">${r.icon}</span>
+          <span class="details-label">${r.label}</span>
+          <span class="details-value">${r.value}</span>
+        </div>
+      `).join('');
+    });
+
+    function exitPage() {
+      if (confirm('Are you sure you want to exit?')) {
+        window.close();
+        // If close is blocked, redirect to home
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 300);
+      }
+    }
+  </script>
+</body>
+</html>

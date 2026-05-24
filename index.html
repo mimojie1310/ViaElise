@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIA ELISE Event Center</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ---- Hero ---- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      padding: 6rem 2rem 4rem;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 30%, rgba(201,168,76,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse at 70% 80%, rgba(139,111,78,0.08) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .hero-ornament {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.8rem;
+      font-style: italic;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+      animation: fadeIn 0.8s ease 0.2s both;
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      line-height: 1.0;
+      margin-bottom: 0.2rem;
+      animation: slideUp 0.8s cubic-bezier(0.4,0,0.2,1) 0.3s both;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      animation: slideUp 0.8s cubic-bezier(0.4,0,0.2,1) 0.45s both;
+    }
+
+    .hero-desc {
+      max-width: 520px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.8;
+      margin-bottom: 3rem;
+      animation: slideUp 0.8s cubic-bezier(0.4,0,0.2,1) 0.55s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: slideUp 0.8s cubic-bezier(0.4,0,0.2,1) 0.65s both;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      animation: fadeIn 1s ease 1.2s both;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollLine 1.5s ease infinite;
+    }
+    @keyframes scrollLine {
+      0% { opacity: 1; transform: scaleY(1); transform-origin: top; }
+      100% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+    }
+
+    /* ---- Decor ring ---- */
+    .hero-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.12);
+      pointer-events: none;
+    }
+    .hero-ring-1 { width: 600px; height: 600px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .hero-ring-2 { width: 900px; height: 900px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+    /* ---- Services Section ---- */
+    .services-section { padding: 6rem 0; }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(to right, var(--gold-dark), var(--gold-light));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+
+    .service-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    .service-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .service-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ---- Why Us Section ---- */
+    .why-section {
+      padding: 5rem 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .why-feature {
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+    }
+    .why-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: rgba(201,168,76,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .why-feature h4 { margin-bottom: 0.3rem; font-size: 1rem; }
+    .why-feature p { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* ---- CTA Section ---- */
+    .cta-section {
+      padding: 6rem 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(201,168,76,0.07) 0%, transparent 70%);
+    }
+    .cta-section h2 { margin-bottom: 1rem; }
+    .cta-section p { color: var(--text-muted); margin-bottom: 2.5rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+    /* ---- Section Heading ---- */
+    .section-heading {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .section-heading .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+    .section-heading h2 { margin-bottom: 0.75rem; }
+    .section-heading p { color: var(--text-muted); font-size: 0.9rem; max-width: 480px; margin: 0 auto; }
+
+    /* ---- Mobile nav ---- */
+    @media (max-width: 640px) {
+      .nav-links.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg-nav);
+        border-top: 1px solid var(--border);
+        padding: 1.5rem 2rem;
+        gap: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <span class="brand-via">VIA</span>
+        <span class="brand-elise">Elise Event Center</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="calendar.html">Availability</a></li>
+        <li><a href="booking.html">Book an Event</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" title="Toggle Dark Mode">🌙</button>
+        <a href="booking.html" class="btn btn-gold btn-sm">Reserve Now</a>
+        <button class="nav-hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-ring hero-ring-1"></div>
+    <div class="hero-ring hero-ring-2"></div>
+    <p class="hero-ornament">✦ Where Every Moment Becomes Extraordinary ✦</p>
+    <h1>VIA<br><em>Elise</em></h1>
+    <p class="hero-subtitle">Event Center</p>
+    <p class="hero-desc">An elegant venue crafted for life's most cherished celebrations — from intimate gatherings to grand affairs, we bring your vision to life.</p>
+    <div class="hero-actions">
+      <a href="booking.html" class="btn btn-gold btn-lg">Book Your Event</a>
+      <a href="calendar.html" class="btn btn-outline btn-lg">View Availability</a>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services-section">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">Our Occasions</span>
+        <h2>Crafted for Every Celebration</h2>
+        <p>We specialize in bringing elegance and warmth to every type of event.</p>
+      </div>
+      <div class="grid-3" id="services-grid">
+        <div class="service-card animate-in" style="animation-delay:0.1s">
+          <span class="service-icon">💍</span>
+          <h3>Weddings</h3>
+          <p>Your dream wedding deserves a venue that breathes romance and timeless elegance.</p>
+        </div>
+        <div class="service-card animate-in" style="animation-delay:0.2s">
+          <span class="service-icon">🎂</span>
+          <h3>Birthdays & Debuts</h3>
+          <p>Celebrate milestones in grand style with spaces tailored to your vision.</p>
+        </div>
+        <div class="service-card animate-in" style="animation-delay:0.3s">
+          <span class="service-icon">💼</span>
+          <h3>Corporate Events</h3>
+          <p>Professional, polished spaces for meetings, launches, and company milestones.</p>
+        </div>
+        <div class="service-card animate-in" style="animation-delay:0.4s">
+          <span class="service-icon">🕊️</span>
+          <h3>Baptisms</h3>
+          <p>Welcome new beginnings with a blessed and beautifully arranged celebration.</p>
+        </div>
+        <div class="service-card animate-in" style="animation-delay:0.5s">
+          <span class="service-icon">🎉</span>
+          <h3>Reunions & Parties</h3>
+          <p>Reconnect, celebrate, and create memories in our warm and spacious halls.</p>
+        </div>
+        <div class="service-card animate-in" style="animation-delay:0.6s">
+          <span class="service-icon">✨</span>
+          <h3>Special Events</h3>
+          <p>Whatever your occasion, we have the flexibility to make it uniquely yours.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section class="why-section">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">Why Choose Us</span>
+        <h2>The VIA ELISE Difference</h2>
+      </div>
+      <div class="grid-2">
+        <div class="why-feature">
+          <div class="why-icon">🌹</div>
+          <div>
+            <h4>Elegant Interiors</h4>
+            <p>Thoughtfully designed spaces that blend classic luxury with contemporary comfort.</p>
+          </div>
+        </div>
+        <div class="why-feature">
+          <div class="why-icon">📋</div>
+          <div>
+            <h4>Easy Online Booking</h4>
+            <p>Reserve your date in minutes through our seamless multi-step booking system.</p>
+          </div>
+        </div>
+        <div class="why-feature">
+          <div class="why-icon">🔒</div>
+          <div>
+            <h4>Dedicated Preparation Days</h4>
+            <p>Each booking includes setup and cleanup days so your event is flawless.</p>
+          </div>
+        </div>
+        <div class="why-feature">
+          <div class="why-icon">📅</div>
+          <div>
+            <h4>Live Availability Calendar</h4>
+            <p>See real-time date availability before you commit to your reservation.</p>
+          </div>
+        </div>
+        <div class="why-feature">
+          <div class="why-icon">🤝</div>
+          <div>
+            <h4>Personalized Service</h4>
+            <p>We work closely with you to ensure every detail reflects your unique vision.</p>
+          </div>
+        </div>
+        <div class="why-feature">
+          <div class="why-icon">🏆</div>
+          <div>
+            <h4>Trusted & Experienced</h4>
+            <p>Years of creating unforgettable moments for families, couples, and organizations.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="gold-ornament"><span>✦</span></div>
+      <h2>Ready to Begin Your Story?</h2>
+      <p>Let us help you craft an extraordinary event experience. Check our availability and reserve your date today.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <a href="booking.html" class="btn btn-gold btn-lg">Start Booking</a>
+        <a href="calendar.html" class="btn btn-outline btn-lg">View Calendar</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <span class="footer-brand">VIA ELISE Event Center</span>
+      <p>© 2025 VIA ELISE Event Center. All rights reserved.</p>
+      <p class="mt-2" style="font-size:0.72rem;">
+        <a href="admin.html" style="color:var(--text-muted);opacity:0.6;">Admin Portal</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

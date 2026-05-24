@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Bookings — VIA ELISE</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-page { padding-top: 2rem; }
+
+    .admin-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-muted);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; display: block; }
+
+    tbody td { vertical-align: middle; }
+
+    .no-results {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Detail Modal */
+    .detail-row {
+      display: flex;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+      font-size: 0.88rem;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label {
+      min-width: 140px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .detail-value { color: var(--text-primary); }
+  </style>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;color:var(--gold);">VIA ELISE</span>
+        <br>
+        <span style="font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);">Admin Portal</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="admin.html">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="manage.html" class="active">
+          <span class="nav-icon">📋</span> Manage Bookings
+        </a>
+        <a href="calendar.html" target="_blank">
+          <span class="nav-icon">📅</span> View Calendar
+        </a>
+        <a href="index.html" target="_blank">
+          <span class="nav-icon">🌐</span> Public Site
+        </a>
+      </nav>
+      <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:auto;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+          <span style="font-size:0.72rem;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase;">Theme</span>
+          <button class="theme-toggle">🌙</button>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block" onclick="AdminAuth.logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="admin-main">
+      <div class="admin-page">
+
+        <div class="admin-topbar">
+          <div>
+            <h2>Manage Bookings</h2>
+            <p style="color:var(--text-muted);font-size:0.83rem;" id="booking-count">Loading...</p>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-3">
+          <div class="card-body" style="padding:1.5rem;">
+            <div class="filter-row">
+              <div class="form-group">
+                <label class="form-label">Search</label>
+                <div class="search-bar">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" id="search-input" class="form-control" placeholder="Search by name or event type..." oninput="applyFilters()" />
+                </div>
+              </div>
+              <div class="form-group" style="max-width:200px;">
+                <label class="form-label">Filter by Status</label>
+                <select id="status-filter" class="form-control" onchange="applyFilters()">
+                  <option value="">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div class="form-group" style="max-width:160px;align-self:flex-end;">
+                <button class="btn btn-ghost btn-block" onclick="clearFilters()">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card">
+          <div class="table-wrap">
+            <table id="bookings-table">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Name</th>
+                  <th>Event Type</th>
+                  <th>Event Date</th>
+                  <th>Duration</th>
+                  <th>Guests</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+            <div id="no-results" class="no-results hidden">No bookings match your search.</div>
+            <div id="empty-state" class="empty-state hidden">
+              <span class="empty-icon">📭</span>
+              <p>No bookings yet. They will appear here once submitted.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h4 style="margin:0;font-family:'Cormorant Garamond',serif;font-size:1.4rem;">Booking Details</h4>
+        <button class="modal-close" data-dismiss="modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-detail-body">
+        <!-- Populated by JS -->
+      </div>
+      <div class="modal-footer" id="modal-action-footer">
+        <!-- Action buttons -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h4 style="margin:0;" id="confirm-title">Confirm Action</h4>
+        <button class="modal-close" data-dismiss="modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="color:var(--text-secondary);">Are you sure?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-dismiss="modal">Cancel</button>
+        <button class="btn" id="confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Auth guard
+    if (!AdminAuth.isAuthenticated()) {
+      AdminAuth.prompt(() => location.reload());
+    }
+
+    let allBookings = [];
+    let filteredBookings = [];
+    let pendingAction = null;
+
+    function loadBookings() {
+      allBookings = Storage.getBookings().reverse(); // newest first
+      filteredBookings = [...allBookings];
+      updateCount();
+      renderTable(filteredBookings);
+    }
+
+    function updateCount() {
+      document.getElementById('booking-count').textContent =
+        `${allBookings.length} total booking${allBookings.length !== 1 ? 's' : ''}`;
+    }
+
+    function renderTable(bookings) {
+      const tbody = document.getElementById('table-body');
+      const noResults = document.getElementById('no-results');
+      const emptyState = document.getElementById('empty-state');
+
+      if (allBookings.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        noResults.classList.add('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      if (bookings.length === 0) {
+        tbody.innerHTML = '';
+        noResults.classList.remove('hidden');
+        return;
+      }
+      noResults.classList.add('hidden');
+
+      tbody.innerHTML = bookings.map(b => `
+        <tr>
+          <td><strong style="color:var(--gold);font-size:0.82rem;">${b.id}</strong></td>
+          <td><strong>${b.name}</strong><br><span class="muted">${b.phone}</span></td>
+          <td>${b.eventType}</td>
+          <td>${DateUtils.formatDisplay(b.eventDate)}</td>
+          <td>${b.duration} day${b.duration > 1 ? 's' : ''}</td>
+          <td>${b.guests}</td>
+          <td><span class="badge badge-${b.status}">${capitalize(b.status)}</span></td>
+          <td>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" onclick="viewDetails('${b.id}')">👁 View</button>
+              ${b.status === 'pending' ? `<button class="btn btn-success btn-sm" onclick="confirmAction('approve','${b.id}')">✔ Approve</button>` : ''}
+              ${b.status !== 'cancelled' ? `<button class="btn btn-danger btn-sm" onclick="confirmAction('cancel','${b.id}')">✖ Cancel</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    function applyFilters() {
+      const search = document.getElementById('search-input').value.toLowerCase().trim();
+      const status = document.getElementById('status-filter').value;
+
+      filteredBookings = allBookings.filter(b => {
+        const matchSearch = !search ||
+          b.name.toLowerCase().includes(search) ||
+          b.eventType.toLowerCase().includes(search) ||
+          b.id.toLowerCase().includes(search);
+        const matchStatus = !status || b.status === status;
+        return matchSearch && matchStatus;
+      });
+
+      renderTable(filteredBookings);
+    }
+
+    function clearFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('status-filter').value = '';
+      applyFilters();
+    }
+
+    function viewDetails(id) {
+      const b = Storage.getBookingById(id);
+      if (!b) return;
+
+      const dates = DateUtils.getBlockedDates(b.eventDate, parseInt(b.duration) || 1);
+      const prepDay = dates[0];
+      const cleanDay = dates[dates.length - 1];
+
+      document.getElementById('modal-detail-body').innerHTML = `
+        <div class="detail-row"><span class="detail-label">Booking ID</span><span class="detail-value"><strong style="color:var(--gold);">${b.id}</strong></span></div>
+        <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value">${b.name}</span></div>
+        <div class="detail-row"><span class="detail-label">Contact</span><span class="detail-value">${b.phone}</span></div>
+        <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">${b.email || '—'}</span></div>
+        <div class="detail-row"><span class="detail-label">Event Type</span><span class="detail-value">${b.eventType}</span></div>
+        <div class="detail-row"><span class="detail-label">Event Title</span><span class="detail-value">${b.eventTitle || '—'}</span></div>
+        <div class="detail-row"><span class="detail-label">Guests</span><span class="detail-value">${b.guests}</span></div>
+        <div class="detail-row"><span class="detail-label">Event Date</span><span class="detail-value">${DateUtils.formatDisplay(b.eventDate)}</span></div>
+        <div class="detail-row"><span class="detail-label">Duration</span><span class="detail-value">${b.duration} day${b.duration > 1 ? 's' : ''}</span></div>
+        <div class="detail-row"><span class="detail-label">Prep Day</span><span class="detail-value">${DateUtils.formatDisplay(prepDay)}</span></div>
+        <div class="detail-row"><span class="detail-label">Cleanup Day</span><span class="detail-value">${DateUtils.formatDisplay(cleanDay)}</span></div>
+        <div class="detail-row"><span class="detail-label">Notes</span><span class="detail-value">${b.notes || '—'}</span></div>
+        <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><span class="badge badge-${b.status}">${capitalize(b.status)}</span></span></div>
+        <div class="detail-row"><span class="detail-label">Submitted</span><span class="detail-value">${new Date(b.createdAt).toLocaleString('en-PH')}</span></div>
+      `;
+
+      // Action buttons inside modal
+      let footer = '<button class="btn btn-ghost" data-dismiss="modal">Close</button>';
+      if (b.status === 'pending') footer += `<button class="btn btn-success" onclick="closeModal('detail-modal');confirmAction('approve','${b.id}')">✔ Approve</button>`;
+      if (b.status !== 'cancelled') footer += `<button class="btn btn-danger" onclick="closeModal('detail-modal');confirmAction('cancel','${b.id}')">✖ Cancel</button>`;
+      document.getElementById('modal-action-footer').innerHTML = footer;
+
+      openModal('detail-modal');
+    }
+
+    function confirmAction(action, id) {
+      const b = Storage.getBookingById(id);
+      if (!b) return;
+      pendingAction = { action, id };
+
+      document.getElementById('confirm-title').textContent = action === 'approve' ? '✔ Approve Booking' : '✖ Cancel Booking';
+      document.getElementById('confirm-message').textContent =
+        action === 'approve'
+          ? `Approve booking ${id} for ${b.name}? This will block the dates on the calendar.`
+          : `Cancel booking ${id} for ${b.name}? The dates will be freed.`;
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = action === 'approve' ? 'Approve' : 'Cancel Booking';
+      okBtn.className = `btn ${action === 'approve' ? 'btn-success' : 'btn-danger'}`;
+      okBtn.onclick = executePendingAction;
+
+      openModal('confirm-modal');
+    }
+
+    function executePendingAction() {
+      if (!pendingAction) return;
+      const { action, id } = pendingAction;
+      const newStatus = action === 'approve' ? 'approved' : 'cancelled';
+      Storage.updateBookingStatus(id, newStatus);
+      closeModal('confirm-modal');
+      Toast.show(
+        action === 'approve' ? `✔ Booking ${id} approved!` : `Booking ${id} cancelled.`,
+        action === 'approve' ? 'success' : 'info'
+      );
+      pendingAction = null;
+      loadBookings();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadBookings);
+  </script>
+</body>
+</html>

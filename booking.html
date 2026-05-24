@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book an Event — VIA ELISE</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .booking-section {
+      padding: 8rem 0 5rem;
+      min-height: 100vh;
+    }
+    .booking-wrapper {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .booking-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .booking-header .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 0.6rem;
+    }
+
+    /* ---- Progress ---- */
+    .progress-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      font-size: 0.78rem;
+    }
+    .progress-label {
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+    .progress-count { color: var(--text-muted); }
+
+    /* ---- Form Panel ---- */
+    .form-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      min-height: 340px;
+    }
+    .form-step { display: none; animation: fadeIn 0.4s ease; }
+    .form-step.active { display: block; }
+
+    .step-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      margin-bottom: 0.4rem;
+    }
+    .step-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    /* ---- Navigation ---- */
+    .form-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ---- Grid fields ---- */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+
+    /* ---- Review panel ---- */
+    .review-panel {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .review-panel h4 {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    /* ---- Date Notice ---- */
+    .date-notice {
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      font-size: 0.83rem;
+      color: var(--gold-dark);
+      margin-top: 1rem;
+      display: none;
+    }
+    .date-notice.show { display: block; }
+
+    /* ---- Conflict warning ---- */
+    .conflict-alert {
+      background: rgba(201,76,76,0.08);
+      border: 1px solid rgba(201,76,76,0.25);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      font-size: 0.83rem;
+      color: #C94C4C;
+      margin-top: 1rem;
+      display: none;
+    }
+    .conflict-alert.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <span class="brand-via">VIA</span>
+        <span class="brand-elise">Elise Event Center</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="calendar.html">Availability</a></li>
+        <li><a href="booking.html" class="active">Book an Event</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle">🌙</button>
+        <button class="nav-hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="booking-section">
+    <div class="container booking-wrapper">
+
+      <!-- Header -->
+      <div class="booking-header">
+        <span class="eyebrow">Reserve Your Date</span>
+        <h1>Book an Event</h1>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span class="progress-label" id="step-label">Step 1: Basic Info</span>
+          <span class="progress-count" id="step-count">1 of 5</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-fill" style="width:20%"></div>
+        </div>
+        <!-- Step Dots -->
+        <div class="steps-indicator mt-3">
+          <div class="step-item active" data-step="1">
+            <div class="step-dot">1</div>
+            <span class="step-label">Basic Info</span>
+          </div>
+          <div class="step-item" data-step="2">
+            <div class="step-dot">2</div>
+            <span class="step-label">Event</span>
+          </div>
+          <div class="step-item" data-step="3">
+            <div class="step-dot">3</div>
+            <span class="step-label">Schedule</span>
+          </div>
+          <div class="step-item" data-step="4">
+            <div class="step-dot">4</div>
+            <span class="step-label">Extras</span>
+          </div>
+          <div class="step-item" data-step="5">
+            <div class="step-dot">5</div>
+            <span class="step-label">Review</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div class="form-panel">
+
+        <!-- Step 1: Basic Info -->
+        <div class="form-step active" id="step-1">
+          <h2 class="step-title">Basic Information</h2>
+          <p class="step-desc">Tell us a little about yourself so we can get in touch.</p>
+
+          <div class="form-group">
+            <label class="form-label" for="full-name">Full Name <span class="required">*</span></label>
+            <input type="text" id="full-name" class="form-control" placeholder="e.g. Maria Santos" />
+            <span class="form-error">Please enter your full name.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contact-number">Contact Number <span class="required">*</span></label>
+            <input type="text" id="contact-number" class="form-control" placeholder="09XXXXXXXXX" maxlength="11" inputmode="numeric" />
+            <span class="form-error">Please enter a valid 11-digit Philippine mobile number.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address <span style="color:var(--text-muted);font-weight:400;">(Optional)</span></label>
+            <input type="email" id="email" class="form-control" placeholder="yourname@email.com" />
+            <span class="form-error">Please enter a valid email address.</span>
+          </div>
+
+          <div class="form-nav">
+            <span></span>
+            <button class="btn btn-gold" onclick="nextStep(1)">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Event Details -->
+        <div class="form-step" id="step-2">
+          <h2 class="step-title">Event Details</h2>
+          <p class="step-desc">Help us understand your celebration.</p>
+
+          <div class="form-group">
+            <label class="form-label" for="event-type">Event Type <span class="required">*</span></label>
+            <select id="event-type" class="form-control" onchange="handleEventTypeChange()">
+              <option value="">— Select Event Type —</option>
+              <option value="Wedding">Weddings</option>
+              <option value="Birthday">Birthdays</option>
+              <option value="Debut">Debut</option>
+              <option value="Corporate">Corporate</option>
+              <option value="Baptism">Baptism</option>
+              <option value="Reunion">Reunions</option>
+              <option value="Party">Parties</option>
+              <option value="Others">Others</option>
+            </select>
+            <span class="form-error">Please select an event type.</span>
+          </div>
+
+          <div class="form-group hidden" id="event-type-other-wrap">
+            <label class="form-label" for="event-type-other">Please Specify <span class="required">*</span></label>
+            <input type="text" id="event-type-other" class="form-control" placeholder="Describe your event type" />
+            <span class="form-error">Please specify your event type.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="event-title">Event Title <span style="color:var(--text-muted);font-weight:400;">(Optional)</span></label>
+            <input type="text" id="event-title" class="form-control" placeholder="e.g. Juan & Maria's Wedding" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="guest-count">Number of Guests <span class="required">*</span></label>
+              <input type="number" id="guest-count" class="form-control" placeholder="e.g. 150" min="1" />
+              <span class="form-error">Please enter expected guest count.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="duration">Event Duration (Days) <span class="required">*</span></label>
+              <input type="number" id="duration" class="form-control" placeholder="e.g. 1" min="1" max="30" value="1" />
+              <span class="form-error">Please enter the number of days (minimum 1).</span>
+            </div>
+          </div>
+
+          <div class="form-nav">
+            <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+            <button class="btn btn-gold" onclick="nextStep(2)">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Schedule -->
+        <div class="form-step" id="step-3">
+          <h2 class="step-title">Preferred Schedule</h2>
+          <p class="step-desc">Choose your event date. Buffer days for preparation and cleanup are automatically reserved.</p>
+
+          <div class="form-group">
+            <label class="form-label" for="event-date">Preferred Event Date <span class="required">*</span></label>
+            <input type="date" id="event-date" class="form-control" onchange="checkDateAvailability()" />
+            <span class="form-error">Please select your event date.</span>
+          </div>
+
+          <div class="date-notice" id="date-notice">
+            📅 <strong>Note:</strong> The following days will also be reserved: <span id="date-notice-text"></span>
+          </div>
+
+          <div class="conflict-alert" id="conflict-alert">
+            ⚠️ <strong>Date Conflict:</strong> One or more of your selected dates (including preparation/cleanup days) overlap with an existing reservation. Please choose a different date.
+          </div>
+
+          <div class="form-nav">
+            <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+            <button class="btn btn-gold" onclick="nextStep(3)">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Extras -->
+        <div class="form-step" id="step-4">
+          <h2 class="step-title">Special Requests</h2>
+          <p class="step-desc">Any additional notes or special arrangements we should know about?</p>
+
+          <div class="form-group">
+            <label class="form-label" for="special-requests">Notes / Special Requests <span style="color:var(--text-muted);font-weight:400;">(Optional)</span></label>
+            <textarea id="special-requests" class="form-control" placeholder="e.g. Floral arrangements, dietary restrictions, AV equipment, specific room layout preferences..."></textarea>
+          </div>
+
+          <div class="form-nav">
+            <button class="btn btn-ghost" onclick="prevStep(4)">← Back</button>
+            <button class="btn btn-gold" onclick="nextStep(4)">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 5: Review -->
+        <div class="form-step" id="step-5">
+          <h2 class="step-title">Review & Submit</h2>
+          <p class="step-desc">Please review your booking details before submitting.</p>
+
+          <div class="review-panel">
+            <h4>📋 Booking Summary</h4>
+            <div id="review-content">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="alert alert-info" style="font-size:0.83rem;">
+            ℹ️ Your booking will be submitted as <strong>Pending</strong> and will be confirmed by our team. You will receive your booking reference upon submission.
+          </div>
+
+          <div class="form-nav">
+            <button class="btn btn-ghost" onclick="prevStep(5)">← Back</button>
+            <button class="btn btn-gold btn-lg" id="submit-btn" onclick="submitBooking()">✦ Submit Booking</button>
+          </div>
+        </div>
+
+      </div><!-- end form-panel -->
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <span class="footer-brand">VIA ELISE Event Center</span>
+      <p>© 2025 VIA ELISE Event Center. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    let currentStep = 1;
+    const totalSteps = 5;
+
+    const stepLabels = [
+      'Step 1: Basic Info',
+      'Step 2: Event Details',
+      'Step 3: Schedule',
+      'Step 4: Extras',
+      'Step 5: Review & Submit'
+    ];
+
+    function updateProgress(step) {
+      const pct = (step / totalSteps) * 100;
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('step-label').textContent = stepLabels[step - 1];
+      document.getElementById('step-count').textContent = `${step} of ${totalSteps}`;
+
+      // Update dots
+      document.querySelectorAll('.step-item').forEach(el => {
+        const s = parseInt(el.dataset.step);
+        el.classList.remove('active', 'completed');
+        if (s === step) el.classList.add('active');
+        if (s < step) el.classList.add('completed');
+      });
+    }
+
+    function showStep(step) {
+      document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
+      document.getElementById(`step-${step}`).classList.add('active');
+      updateProgress(step);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function validateStep(step) {
+      if (step === 1) {
+        const name = document.getElementById('full-name');
+        const phone = document.getElementById('contact-number');
+        const email = document.getElementById('email');
+        let ok = true;
+
+        if (!Validate.required(name.value)) {
+          Validate.showError(name, 'Please enter your full name.');
+          ok = false;
+        } else Validate.clearError(name);
+
+        if (!Validate.phone(phone.value)) {
+          Validate.showError(phone, 'Please enter a valid 11-digit Philippine mobile number.');
+          ok = false;
+        } else Validate.clearError(phone);
+
+        if (!Validate.email(email.value)) {
+          Validate.showError(email, 'Please enter a valid email address.');
+          ok = false;
+        } else Validate.clearError(email);
+
+        return ok;
+      }
+
+      if (step === 2) {
+        const type = document.getElementById('event-type');
+        const typeOther = document.getElementById('event-type-other');
+        const guests = document.getElementById('guest-count');
+        const dur = document.getElementById('duration');
+        let ok = true;
+
+        if (!Validate.required(type.value)) {
+          Validate.showError(type, 'Please select an event type.');
+          ok = false;
+        } else Validate.clearError(type);
+
+        if (type.value === 'Others') {
+          if (!Validate.required(typeOther.value)) {
+            Validate.showError(typeOther, 'Please specify your event type.');
+            ok = false;
+          } else Validate.clearError(typeOther);
+        }
+
+        if (!Validate.positiveInt(guests.value)) {
+          Validate.showError(guests, 'Please enter a valid guest count (minimum 1).');
+          ok = false;
+        } else Validate.clearError(guests);
+
+        if (!Validate.positiveInt(dur.value)) {
+          Validate.showError(dur, 'Please enter a valid duration (minimum 1 day).');
+          ok = false;
+        } else Validate.clearError(dur);
+
+        return ok;
+      }
+
+      if (step === 3) {
+        const dateInput = document.getElementById('event-date');
+        const today = DateUtils.today();
+
+        if (!Validate.required(dateInput.value)) {
+          Validate.showError(dateInput, 'Please select your preferred event date.');
+          return false;
+        }
+        if (dateInput.value < today) {
+          Validate.showError(dateInput, 'Please select a future date.');
+          return false;
+        }
+        // Check conflict
+        const dur = parseInt(document.getElementById('duration').value) || 1;
+        if (CalendarEngine.hasPendingConflict(dateInput.value, dur)) {
+          document.getElementById('conflict-alert').classList.add('show');
+          Validate.showError(dateInput, 'This date has a conflict. Please choose another date.');
+          return false;
+        }
+        document.getElementById('conflict-alert').classList.remove('show');
+        Validate.clearError(dateInput);
+        return true;
+      }
+
+      return true; // steps 4 and 5 have no required fields
+    }
+
+    function nextStep(step) {
+      if (!validateStep(step)) return;
+      currentStep = step + 1;
+      if (currentStep === 5) populateReview();
+      showStep(currentStep);
+    }
+
+    function prevStep(step) {
+      currentStep = step - 1;
+      showStep(currentStep);
+    }
+
+    function handleEventTypeChange() {
+      const type = document.getElementById('event-type').value;
+      const wrap = document.getElementById('event-type-other-wrap');
+      if (type === 'Others') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+        Validate.clearError(document.getElementById('event-type-other'));
+      }
+    }
+
+    function checkDateAvailability() {
+      const dateInput = document.getElementById('event-date');
+      const notice = document.getElementById('date-notice');
+      const conflict = document.getElementById('conflict-alert');
+      const dur = parseInt(document.getElementById('duration').value) || 1;
+      const val = dateInput.value;
+      if (!val) { notice.classList.remove('show'); return; }
+
+      const dates = DateUtils.getBlockedDates(val, dur);
+      const prepDay = dates[0];
+      const cleanDay = dates[dates.length - 1];
+      const eventDays = dates.slice(1, dates.length - 1);
+
+      document.getElementById('date-notice-text').textContent =
+        `Prep Day: ${DateUtils.formatDisplay(prepDay)}, Event: ${eventDays.map(d=>DateUtils.formatDisplay(d)).join(', ')}, Cleanup: ${DateUtils.formatDisplay(cleanDay)}`;
+      notice.classList.add('show');
+
+      if (CalendarEngine.hasPendingConflict(val, dur)) {
+        conflict.classList.add('show');
+        Validate.showError(dateInput, 'This date has a conflict.');
+      } else {
+        conflict.classList.remove('show');
+        Validate.clearError(dateInput);
+      }
+    }
+
+    function populateReview() {
+      const eventType = document.getElementById('event-type').value;
+      const displayType = eventType === 'Others'
+        ? document.getElementById('event-type-other').value
+        : eventType;
+      const dur = parseInt(document.getElementById('duration').value) || 1;
+      const eventDate = document.getElementById('event-date').value;
+      const dates = DateUtils.getBlockedDates(eventDate, dur);
+
+      const rows = [
+        ['Full Name', document.getElementById('full-name').value],
+        ['Contact Number', document.getElementById('contact-number').value],
+        ['Email', document.getElementById('email').value || '—'],
+        ['Event Type', displayType],
+        ['Event Title', document.getElementById('event-title').value || '—'],
+        ['Number of Guests', document.getElementById('guest-count').value],
+        ['Event Duration', `${dur} day${dur > 1 ? 's' : ''}`],
+        ['Event Date', DateUtils.formatDisplay(eventDate)],
+        ['Prep Day', DateUtils.formatDisplay(dates[0])],
+        ['Cleanup Day', DateUtils.formatDisplay(dates[dates.length - 1])],
+        ['Special Requests', document.getElementById('special-requests').value || '—'],
+      ];
+
+      document.getElementById('review-content').innerHTML = rows.map(([k, v]) =>
+        `<div class="review-item"><strong>${k}</strong><span>${v}</span></div>`
+      ).join('');
+    }
+
+    function submitBooking() {
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      const eventType = document.getElementById('event-type').value;
+      const displayType = eventType === 'Others'
+        ? document.getElementById('event-type-other').value
+        : eventType;
+      const dur = parseInt(document.getElementById('duration').value) || 1;
+      const eventDate = document.getElementById('event-date').value;
+
+      const booking = Storage.addBooking({
+        name: document.getElementById('full-name').value.trim(),
+        phone: document.getElementById('contact-number').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        eventType: displayType,
+        eventTitle: document.getElementById('event-title').value.trim(),
+        guests: document.getElementById('guest-count').value,
+        duration: dur,
+        eventDate: eventDate,
+        notes: document.getElementById('special-requests').value.trim(),
+      });
+
+      // Store for success page
+      sessionStorage.setItem('ve_last_booking', JSON.stringify(booking));
+
+      setTimeout(() => {
+        window.location.href = 'success.html';
+      }, 600);
+    }
+
+    // Only allow numeric input for phone
+    document.getElementById('contact-number').addEventListener('input', function() {
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11);
+    });
+
+    // Set min date to tomorrow
+    document.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('event-date');
+      const tomorrow = DateUtils.addDays(DateUtils.today(), 1);
+      dateInput.min = tomorrow;
+    });
+  </script>
+</body>
+</html>

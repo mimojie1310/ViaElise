@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Availability Calendar — VIA ELISE</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .calendar-section {
+      padding: 8rem 0 5rem;
+      min-height: 100vh;
+    }
+
+    /* ---- Legend ---- */
+    .legend {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+    .legend-dot {
+      width: 14px; height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .legend-available { background: var(--cal-available); }
+    .legend-pending { background: var(--cal-pending); }
+    .legend-approved { background: var(--cal-approved); }
+    .legend-prep { background: var(--cal-prep); }
+
+    /* ---- Calendar Card ---- */
+    .calendar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .cal-month-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+    .cal-nav {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .cal-nav-btn {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    .cal-nav-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ---- Day Grid ---- */
+    .cal-days-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .cal-day-name {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0.5rem 0;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: default;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .cal-cell.empty { background: transparent; }
+
+    .cal-cell.available {
+      background: rgba(76,175,130,0.12);
+      color: #3A9B6E;
+    }
+    .cal-cell.available:hover {
+      background: rgba(76,175,130,0.25);
+      transform: scale(1.08);
+    }
+
+    .cal-cell.pending {
+      background: rgba(232,168,56,0.2);
+      color: #b87c08;
+      cursor: not-allowed;
+    }
+    .cal-cell.pending::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: #E8A838;
+    }
+
+    .cal-cell.approved {
+      background: rgba(201,76,76,0.18);
+      color: #C94C4C;
+      cursor: not-allowed;
+    }
+    .cal-cell.approved::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: #C94C4C;
+    }
+
+    .cal-cell.prep {
+      background: rgba(160,160,176,0.15);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .cal-cell.today {
+      font-weight: 700;
+      outline: 2px solid var(--gold);
+      outline-offset: -2px;
+    }
+
+    .cal-cell.past {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* ---- CTA ---- */
+    .cal-cta {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <span class="brand-via">VIA</span>
+        <span class="brand-elise">Elise Event Center</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="calendar.html" class="active">Availability</a></li>
+        <li><a href="booking.html">Book an Event</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle">🌙</button>
+        <a href="booking.html" class="btn btn-gold btn-sm">Reserve Now</a>
+        <button class="nav-hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="calendar-section">
+    <div class="container-sm">
+
+      <div class="page-header" style="padding: 0 0 2rem; background: transparent; border: none;">
+        <div class="gold-ornament" style="justify-content:center;"><span>✦</span></div>
+        <h1>Availability Calendar</h1>
+        <p>Check our schedule before reserving your date.</p>
+      </div>
+
+      <!-- Legend -->
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot legend-available"></div>
+          <span>Available</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot legend-pending"></div>
+          <span>Pending Approval</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot legend-approved"></div>
+          <span>Booked / Approved</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot legend-prep"></div>
+          <span>Prep / Cleanup</span>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div class="calendar-card">
+        <div class="cal-header">
+          <h3 class="cal-month-label" id="cal-month-label">Month Year</h3>
+          <div class="cal-nav">
+            <button class="cal-nav-btn" onclick="changeMonth(-1)" title="Previous month">‹</button>
+            <button class="cal-nav-btn" onclick="goToday()" title="Go to today" style="font-size:0.7rem;font-weight:700;letter-spacing:0.05em;width:auto;padding:0 0.8rem;">Today</button>
+            <button class="cal-nav-btn" onclick="changeMonth(1)" title="Next month">›</button>
+          </div>
+        </div>
+
+        <div class="cal-days-header">
+          <div class="cal-day-name">Sun</div>
+          <div class="cal-day-name">Mon</div>
+          <div class="cal-day-name">Tue</div>
+          <div class="cal-day-name">Wed</div>
+          <div class="cal-day-name">Thu</div>
+          <div class="cal-day-name">Fri</div>
+          <div class="cal-day-name">Sat</div>
+        </div>
+
+        <div class="cal-grid" id="cal-grid">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="cal-cta">
+          <p class="muted mb-3">Green dates are available for booking.</p>
+          <a href="booking.html" class="btn btn-gold">Book Your Event ›</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <span class="footer-brand">VIA ELISE Event Center</span>
+      <p>© 2025 VIA ELISE Event Center. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth();
+
+    function renderCalendar() {
+      const label = document.getElementById('cal-month-label');
+      const grid = document.getElementById('cal-grid');
+      const blockedMap = CalendarEngine.getBlockedMap();
+      const todayStr = DateUtils.today();
+
+      label.textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+      grid.innerHTML = '';
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      // Empty cells
+      for (let i = 0; i < firstDay; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell empty';
+        grid.appendChild(cell);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const cell = document.createElement('div');
+        cell.textContent = d;
+
+        const isPast = ymd < todayStr;
+        const isToday = ymd === todayStr;
+        const blocked = blockedMap[ymd];
+
+        let cls = 'cal-cell';
+        if (isPast) cls += ' past';
+        else if (blocked) {
+          const t = blocked.type;
+          if (t === 'prep' || t === 'clean') cls += ' prep';
+          else if (t === 'approved') cls += ' approved';
+          else cls += ' pending';
+        } else {
+          cls += ' available';
+        }
+        if (isToday) cls += ' today';
+
+        cell.className = cls;
+
+        // Tooltip for available days
+        if (cls.includes('available') && !isPast) {
+          cell.title = `${MONTHS[viewMonth]} ${d}, ${viewYear} — Available`;
+          cell.style.cursor = 'pointer';
+          cell.addEventListener('click', () => {
+            window.location.href = `booking.html`;
+          });
+        } else if (cls.includes('pending')) {
+          cell.title = 'Pending reservation';
+        } else if (cls.includes('approved')) {
+          cell.title = 'Booked';
+        } else if (cls.includes('prep')) {
+          cell.title = 'Preparation / Cleanup day';
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function changeMonth(dir) {
+      viewMonth += dir;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    }
+
+    function goToday() {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      renderCalendar();
+    }
+
+    document.addEventListener('DOMContentLoaded', renderCalendar);
+  </script>
+</body>
+</html>
